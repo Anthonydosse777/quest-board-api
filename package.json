@@ -4,10 +4,11 @@
   "private": true,
   "description": "REST API for a quest board",
   "type": "module",
-   "scripts": {
-       "dev": "tsx src/app.ts",
-    "start": "tsx src/app.ts",
-    "typecheck": "tsc --noEmit"
+  "scripts": {
+    "dev": "tsx --env-file=.env src/app.ts",
+    "start": "tsx --env-file=.env src/app.ts",
+    "typecheck": "tsc --noEmit",
+    "gen:types": "supabase gen types typescript --remote=ixxsbxywdzrwofizdkzc > src/types/database.types.ts"
   },
   "engines": {
     "node": "24.x"
