@@ -1,0 +1,15 @@
+{
+  // TypeScript only checks our types here. tsx (locally) and Vercel (in production)
+  // turn the .ts files into JavaScript, so we never need our own build folder.
+  "compilerOptions": {
+    "target": "ES2023",
+    // NodeNext follows Node's real ESM rules, including ".js" on relative imports.
+    "module": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    // Gives us types for Node things like process.env.
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

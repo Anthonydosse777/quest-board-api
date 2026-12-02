@@ -1,0 +1,25 @@
+{
+  "name": "quest-board-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API for a quest board",
+  "type": "module",
+   "scripts": {
+       "dev": "tsx src/app.ts",
+    "start": "tsx src/app.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
