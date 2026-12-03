@@ -31,3 +31,10 @@ What I learned: a background server from an earlier run kept answering requests,
 
 ## Note on the README
 Claude drafted the README; I reviewed it and will expand the endpoint section myself once the routes exist.
+
+## Entry 5 - CRUD routes and validation (Dec 2)
+Tool: Claude Code (Opus)
+Prompt: Asked it to build src/lib/validation.ts and src/routes/quests.ts - five CRUD handlers with the status codes my brief requires, validation that collects every problem into one 400 response, enum values read from the generated Constants object rather than hardcoded strings, and no try/catch since Express 5 forwards async rejections to the error handler.
+Result: All five routes work against the real Supabase table. Verified 200 on reads, 201 with a Location header on create, 204 with an empty body on delete, 400 with a details array on bad input, and 404 on a deleted row.
+What I checked: PUT updated updated_at via the database trigger, DELETE returned no body at all, and a deleted row then returned 404. A single bad POST listed three separate problems in one response.
+What it flagged: reward_gold has no upper bound, so a value above the Postgres integer maximum would fail in the database and surface as a 500 rather than a 400. Fixing separately.
