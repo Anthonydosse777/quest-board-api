@@ -1,12 +1,18 @@
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
+import { requestLogger } from "./middleware/requestLogger.js";
 
 const app = express();
 
+// First on purpose: it must run before express.json() so that requests whose
+// JSON body fails to parse are still logged.
+app.use(requestLogger);
+
 // Turns a JSON request body into a JavaScript object on req.body.
-// Without this, req.body would be undefined.
-app.use(express.json());
+// Without this, req.body would be undefined. The limit rejects huge bodies
+// instead of holding them all in memory.
+app.use(express.json({ limit: "100kb" }));
 
 // The base URL answers with a small JSON status so a visitor (or a grader)
 // gets a real response instead of a 404.
