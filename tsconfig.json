@@ -7,8 +7,8 @@
     "module": "NodeNext",
     "strict": true,
     "noEmit": true,
-    // Gives us types for Node things like process.env.
-    "types": ["node"],
+    // No explicit "types" list: TypeScript picks up every @types package that is
+    // installed, which works the same locally and in Vercel's build.
     "skipLibCheck": true
   },
   "include": ["src"]
