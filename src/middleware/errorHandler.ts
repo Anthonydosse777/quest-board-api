@@ -30,8 +30,15 @@ export function errorHandler(
     details = error.details;
   } else if (isBadRequestBody(error)) {
     // express.json() failed to read the body: that is the client's mistake.
+    // We use 400 for all of these so the API only uses the status codes we chose.
     status = 400;
-    message = "Request body could not be read as JSON";
+    if (error.type === "entity.parse.failed") {
+      message = "Request body is not valid JSON";
+    } else if (error.type === "entity.too.large") {
+      message = "Request body is too large (limit is 100kb)";
+    } else {
+      message = "Request body could not be read";
+    }
   } else {
     // Log the real error for us; the client only sees the vague message.
     console.error(error);
@@ -43,7 +50,11 @@ export function errorHandler(
 
 // express.json() marks its errors with a "type" and a 4xx status
 // (broken JSON, body too large, and so on).
-function isBadRequestBody(error: unknown) {
+// The "error is ..." return type tells TypeScript that when this returns true,
+// the error has a "type" we can read afterwards.
+function isBadRequestBody(
+  error: unknown,
+): error is Error & { type: unknown; status: number } {
   return (
     error instanceof Error &&
     "type" in error &&
