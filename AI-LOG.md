@@ -38,3 +38,9 @@ Prompt: Asked it to build src/lib/validation.ts and src/routes/quests.ts - five 
 Result: All five routes work against the real Supabase table. Verified 200 on reads, 201 with a Location header on create, 204 with an empty body on delete, 400 with a details array on bad input, and 404 on a deleted row.
 What I checked: PUT updated updated_at via the database trigger, DELETE returned no body at all, and a deleted row then returned 404. A single bad POST listed three separate problems in one response.
 What it flagged: reward_gold has no upper bound, so a value above the Postgres integer maximum would fail in the database and surface as a 500 rather than a 400. Fixing separately.
+
+## Entry 6 - Bound the integer inputs (Dec 2)
+Tool: Claude Code
+Prompt: Asked it to cap reward_gold at the Postgres integer maximum so an oversized value returns 400 instead of reaching the database and surfacing as a 500. It then spotted the same gap in the min_reward query filter, and I had it apply the same constant there.
+Result: Both now return 400 with a message naming the allowed range.
+What I learned: the database enforces its own limits, but a violation there comes back as a 500. Checking the same limit in validation keeps it a 400, because it is the client's mistake, not the server's.

@@ -39,6 +39,9 @@ type SortField = (typeof SORT_FIELDS)[number];
 const ORDER_VALUES = ["asc", "desc"] as const;
 type SortOrder = (typeof ORDER_VALUES)[number];
 
+// The largest number a Postgres "integer" column can store (2^31 - 1).
+const MAX_POSTGRES_INTEGER = 2147483647;
+
 // Only digits, at least one. This rules out "-1", "1.5", "1e3", " 7" and "".
 const WHOLE_NUMBER = /^\d+$/;
 
@@ -157,13 +160,19 @@ export function parseQuestBody(
     if (isReplace) problems.push("reward_gold is required");
   } else if (
     // The typeof check rejects the string "25"; Number.isInteger rejects 1.5.
+    // 2147483647 is the largest value a Postgres "integer" column can hold.
+    // Anything bigger would fail inside the database and come back as a 500,
+    // so we catch it here and keep it a 400, because it is the client's mistake.
     typeof rewardGold === "number" &&
     Number.isInteger(rewardGold) &&
-    rewardGold >= 0
+    rewardGold >= 0 &&
+    rewardGold <= MAX_POSTGRES_INTEGER
   ) {
     quest.reward_gold = rewardGold;
   } else {
-    problems.push("reward_gold must be a whole number, 0 or greater");
+    problems.push(
+      `reward_gold must be a whole number from 0 to ${MAX_POSTGRES_INTEGER}`,
+    );
   }
 
   const status = input.status;
@@ -235,10 +244,15 @@ export function parseQuestQuery(query: Record<string, unknown>): QuestFilters {
   // before turning them into a number.
   const minReward = readParam("min_reward");
   if (minReward !== undefined) {
-    if (WHOLE_NUMBER.test(minReward)) {
-      filters.min_reward = Number(minReward);
+    const minRewardNumber = Number(minReward);
+    // Same cap as reward_gold: it is compared against an integer column, so a
+    // bigger number would make the database error and become a 500 instead of a 400.
+    if (WHOLE_NUMBER.test(minReward) && minRewardNumber <= MAX_POSTGRES_INTEGER) {
+      filters.min_reward = minRewardNumber;
     } else {
-      problems.push("min_reward must be a whole number, 0 or greater");
+      problems.push(
+        `min_reward must be a whole number from 0 to ${MAX_POSTGRES_INTEGER}`,
+      );
     }
   }
 
