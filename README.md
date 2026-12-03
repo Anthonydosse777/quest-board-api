@@ -6,6 +6,14 @@ A REST API for a fantasy quest board, built for CSC 436 Project 4. Quests live i
 
 https://quest-board-api-nu.vercel.app
 
+## Free-tier wake-up delay
+
+Both the database and the API run on free tiers. The Supabase project pauses
+after about a week without activity, and Vercel runs this as a serverless
+function that cold-starts when idle. So the first request after a quiet period
+can take several seconds, or fail while the database wakes up. Send it again and
+it responds normally. Subsequent requests are fast.
+
 ## Stack
 
 - Express 5 in ES modules
