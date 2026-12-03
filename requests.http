@@ -1,0 +1,98 @@
+# Request collection for the VS Code "REST Client" extension.
+# Click "Send Request" above any request. Requests are separated by ###.
+
+# Local server. To test the deployed API, swap this for https://quest-board-api-nu.vercel.app
+@base = http://localhost:3000
+
+### Status check
+GET {{base}}/
+
+### ---------- Working requests ----------
+
+### List all quests (default: newest first, limit 50)
+GET {{base}}/quests
+
+### List with filters: open quests paying at least 100 gold, highest reward first
+GET {{base}}/quests?status=open&min_reward=100&sort=reward_gold&order=desc&limit=10
+
+### Get one quest (change the id to one that exists)
+GET {{base}}/quests/1
+
+### Create a quest (only title is required)
+POST {{base}}/quests
+Content-Type: application/json
+
+{
+  "title": "Deliver the Royal Letter",
+  "difficulty": "easy",
+  "reward_gold": 25
+}
+
+### Replace a quest (PUT needs title, difficulty, reward_gold and status)
+PUT {{base}}/quests/1
+Content-Type: application/json
+
+{
+  "title": "Deliver the Royal Letter",
+  "description": "Take the sealed letter to the northern keep.",
+  "difficulty": "easy",
+  "reward_gold": 40,
+  "status": "claimed",
+  "claimed_by": "Aria"
+}
+
+### Delete a quest (204, empty body)
+DELETE {{base}}/quests/1
+
+### ---------- Error cases ----------
+
+### 400: missing required field (title)
+POST {{base}}/quests
+Content-Type: application/json
+
+{
+  "difficulty": "easy"
+}
+
+### 400: invalid enum value
+POST {{base}}/quests
+Content-Type: application/json
+
+{
+  "title": "Bad difficulty",
+  "difficulty": "legendary"
+}
+
+### 400: unknown field
+POST {{base}}/quests
+Content-Type: application/json
+
+{
+  "title": "Typo in a field name",
+  "titel": "oops"
+}
+
+### 400: malformed JSON (note the trailing comma)
+POST {{base}}/quests
+Content-Type: application/json
+
+{
+  "title": "Broken JSON",
+}
+
+### 400: PUT missing required fields (difficulty, reward_gold and status)
+PUT {{base}}/quests/1
+Content-Type: application/json
+
+{
+  "title": "Only a title"
+}
+
+### 400: bad id
+GET {{base}}/quests/abc
+
+### 400: invalid query value
+GET {{base}}/quests?status=finished&limit=0
+
+### 404: nonexistent id
+GET {{base}}/quests/999999

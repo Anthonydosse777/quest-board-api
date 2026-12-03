@@ -44,3 +44,10 @@ Tool: Claude Code
 Prompt: Asked it to cap reward_gold at the Postgres integer maximum so an oversized value returns 400 instead of reaching the database and surfacing as a 500. It then spotted the same gap in the min_reward query filter, and I had it apply the same constant there.
 Result: Both now return 400 with a message naming the allowed range.
 What I learned: the database enforces its own limits, but a violation there comes back as a 500. Checking the same limit in validation keeps it a 400, because it is the client's mistake, not the server's.
+
+## Entry 7 - Documentation (Dec 2)
+Tool: Claude Code
+Prompt: Asked it to read the route and validation code and document every endpoint in README.md - method, path, query parameters, body shape, curl example, example response and status codes - plus an error-shape section, and to create a requests.http collection including error cases. Told it to change no source code and not to invent behaviour.
+Result: README has a full Endpoints section and requests.http covers every route plus error cases.
+What it flagged: the schema only existed in Supabase, not in the repo, so it could not verify the database defaults. I added supabase/migrations/20261202000000_create_quests.sql and had it correct the defaults, the updated_at behaviour and the RLS description from the real SQL.
+What I learned: the migration file is the source of truth - the generated TypeScript types and the README both derive from it.
