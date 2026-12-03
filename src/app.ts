@@ -2,6 +2,7 @@ import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { requestLogger } from "./middleware/requestLogger.js";
+import { questsRouter } from "./routes/quests.js";
 
 const app = express();
 
@@ -20,7 +21,9 @@ app.get("/", (req, res) => {
   res.status(200).json({ name: "Quest Board API", status: "ok" });
 });
 
-// More routes will go here, above the two handlers below.
+// Every URL that starts with /quests goes to the quests router.
+// It must come before notFound, or notFound would answer first.
+app.use("/quests", questsRouter);
 
 // Order matters: Express runs these top to bottom, so we only reach notFound
 // when nothing above it answered the request.
