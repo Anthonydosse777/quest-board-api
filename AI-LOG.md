@@ -51,3 +51,9 @@ Prompt: Asked it to read the route and validation code and document every endpoi
 Result: README has a full Endpoints section and requests.http covers every route plus error cases.
 What it flagged: the schema only existed in Supabase, not in the repo, so it could not verify the database defaults. I added supabase/migrations/20261202000000_create_quests.sql and had it correct the defaults, the updated_at behaviour and the RLS description from the real SQL.
 What I learned: the migration file is the source of truth - the generated TypeScript types and the README both derive from it.
+
+## Entry 8 - Vercel deployment (Dec 2)
+Tool: Claude (chat)
+Prompt: The first Vercel build failed with TS2688 "Cannot find type definition file for 'node'". Claude identified that tsconfig.json listed "types": ["node"] explicitly, which resolved locally but not in Vercel's build, and supplied a corrected tsconfig without that entry.
+Result: Build passed. Verified the live API in production: GET / returns 200, GET /quests reads from Supabase, POST returns 201 with a Location header, DELETE returns 204.
+What I checked: the repo was private, so I made it public and confirmed both links load in an incognito window. I also confirmed with git log that my service key never appeared in any commit.
