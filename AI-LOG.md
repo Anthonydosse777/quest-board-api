@@ -1,0 +1,33 @@
+# AI Usage Log
+
+## Entry 1 - Project setup (Dec 2)
+Tool: Claude Code
+Prompt: Asked it to create CLAUDE.md with standing project rules, then scaffold an Express 5 ESM + TypeScript project (package.json, tsconfig, .gitignore, .env.example, src/app.ts).
+Result: Scaffold runs locally. GET / returns JSON, unknown routes return a JSON 404.
+What I checked: type: module is set, no require() anywhere, .env is git-ignored, app.listen only runs when VERCEL is not set, and the app is exported with export default.
+What I caught: it skipped the GET / route, and wrote an app.listen callback with an error parameter plus a comment claiming Node passes startup errors there, which it does not. I had both fixed.
+What I learned: git add refuses the whole command if one filename does not exist, so my second commit silently staged nothing until I noticed.
+
+## Entry 2 - Database schema (Dec 2)
+Tool: Claude (chat)
+Prompt: Asked for a SQL schema for a quests table with enums, check constraints, an updated_at trigger, RLS enabled, and seed rows.
+Result: Ran it in the Supabase SQL Editor. Table created with 3 seed rows.
+What I checked: RLS is on with no policies, so only the service key can reach the table. The enums are what make the generated TypeScript types exact instead of plain strings.
+
+## Entry 3 - Supabase client (Dec 2)
+Tool: Claude Code
+Prompt: Asked it to update the npm scripts to load .env, create a lazily-created typed Supabase client in src/lib/supabase.ts using the generated Database type, and write a script to verify the connection.
+Result: The check script returned all 3 seeded quests, so the client reaches the real database.
+What I checked: the client is created on first call rather than at import time, the service key is never logged, and .env is still git-ignored.
+What I learned: supabase gen types reads the live schema, so types have to be regenerated after any schema change or they describe a database that no longer exists.
+
+## Entry 4 - Request logger (Dec 2)
+Tool: Claude Code
+Prompt: Asked it to add a request logger printing timestamp, method, URL, status and duration, registered before express.json() so it still sees requests with unparseable bodies, plus a 100kb body limit.
+Result: One log line per request. Malformed JSON returns 400 with a JSON body.
+What I checked: the log line appears for a 404 as well as a 200, and the broken-JSON request returned JSON rather than an HTML stack trace.
+What I decided: oversized bodies return 400 rather than the technically correct 413, because the brief specifies a fixed set of status codes that does not include 413.
+What I learned: a background server from an earlier run kept answering requests, so I was testing old code without realising. Kill the old server first.
+
+## Note on the README
+Claude drafted the README; I reviewed it and will expand the endpoint section myself once the routes exist.
